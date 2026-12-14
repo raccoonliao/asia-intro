@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   var DATA = window.ASIA_DATA || [];
   var T = {
     zh: {
@@ -16,7 +16,7 @@
       customs: "風俗與禁忌", safety: "旅遊安全提醒",
       year: function (y) { return "（" + y + " 年估計）"; },
       notFound: "找不到此國家或地區。",
-      footer: "資料僅供一般參考，人口等數據為估計值；出發前請查詢官方最新資訊。國旗圖片：flagcdn.com；地圖：© OpenStreetMap 貢獻者。",
+      footer: "資料僅供一般參考，人口等數據為估計值；出發前請查詢官方最新資訊。國旗圖片：flagcdn.com；地圖：Google 地圖。",
       sep: "、"
     },
     en: {
@@ -34,7 +34,7 @@
       customs: "Customs & Taboos", safety: "Travel Safety Notice",
       year: function (y) { return " (" + y + " est.)"; },
       notFound: "Country or region not found.",
-      footer: "For general reference only; population figures are estimates. Check official sources before travel. Flags: flagcdn.com; maps: © OpenStreetMap contributors.",
+      footer: "For general reference only; population figures are estimates. Check official sources before travel. Flags: flagcdn.com; maps: Google Maps.",
       sep: ", "
     }
   };
@@ -87,9 +87,8 @@
     var d = DATA.filter(function (x) { return x.id === id; })[0];
     if (!d) { app.innerHTML = '<a class="back" href="index.html">' + esc(t.back) + "</a><p>" + esc(t.notFound) + "</p>"; return; }
     var s = d.span || 3;
-    var lonSpan = s * 1.6;
-    var bbox = [d.lon - lonSpan, d.lat - s, d.lon + lonSpan, d.lat + s].join(",");
-    var mapSrc = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + d.lat + "," + d.lon;
+    var zoom = Math.max(3, Math.min(11, Math.round(Math.log(180 / s) / Math.LN2)));
+    var mapSrc = "https://maps.google.com/maps?q=" + d.lat + "," + d.lon + "&z=" + zoom + "&hl=" + (lang === "zh" ? "zh-TW" : "en") + "&output=embed";
     var fact = function (k, v) { return "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>"; };
     var html = '<a class="back" href="index.html">' + esc(t.back) + "</a>" +
       '<div class="head"><img src="' + flag(d.id) + '" alt="flag"><div><h1>' + esc(d.name[lang]) +
