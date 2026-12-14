@@ -3,10 +3,15 @@
   var T = {
     zh: {
       siteTitle: "亞洲國家及地區介紹",
-      heroSub: "涵蓋東亞、東南亞、南亞與西亞的國家及地區",
-      heroNote: "不含中亞及跨洲國家（如俄羅斯、土耳其）",
+      heroSub: "涵蓋亞洲、歐洲、非洲、美洲與大洋洲的國家及地區",
+      heroNote: "標示「地區」者為非主權或地位特殊之地區",
       search: "搜尋名稱…",
-      groups: { east: "東亞", southeast: "東南亞", south: "南亞", west: "西亞" },
+      continents: { asia: "亞洲", europe: "歐洲", africa: "非洲", americas: "美洲", oceania: "大洋洲" },
+      groups: { east: "東亞", southeast: "東南亞", south: "南亞", west: "西亞", central: "中亞",
+        "eu-west": "西歐", "eu-north": "北歐", "eu-south": "南歐", "eu-east": "東歐",
+        "af-north": "北非", "af-west": "西非", "af-central": "中非", "af-east": "東非", "af-south": "南部非洲",
+        "am-north": "北美洲", "am-central": "中美洲", "am-caribbean": "加勒比海", "am-south": "南美洲",
+        "oc-anz": "澳洲與紐西蘭", "oc-mel": "美拉尼西亞", "oc-mic": "密克羅尼西亞", "oc-pol": "玻里尼西亞" },
       region: "地區", safetyTag: "旅遊警示",
       back: "← 返回列表",
       basics: "基本資料", capital: "首都", capitalRegion: "主要城市／行政中心",
@@ -21,10 +26,15 @@
     },
     en: {
       siteTitle: "Asian Countries & Regions",
-      heroSub: "Countries and regions of East, Southeast, South and West Asia",
-      heroNote: "Excludes Central Asia and transcontinental countries (e.g. Russia, Turkey)",
+      heroSub: "Countries and regions of Asia, Europe, Africa, the Americas and Oceania",
+      heroNote: "Entries tagged \"Region\" are non-sovereign territories or areas with special status",
       search: "Search by name…",
-      groups: { east: "East Asia", southeast: "Southeast Asia", south: "South Asia", west: "West Asia" },
+      continents: { asia: "Asia", europe: "Europe", africa: "Africa", americas: "Americas", oceania: "Oceania" },
+      groups: { east: "East Asia", southeast: "Southeast Asia", south: "South Asia", west: "West Asia", central: "Central Asia",
+        "eu-west": "Western Europe", "eu-north": "Northern Europe", "eu-south": "Southern Europe", "eu-east": "Eastern Europe",
+        "af-north": "North Africa", "af-west": "West Africa", "af-central": "Central Africa", "af-east": "East Africa", "af-south": "Southern Africa",
+        "am-north": "North America", "am-central": "Central America", "am-caribbean": "Caribbean", "am-south": "South America",
+        "oc-anz": "Australia & New Zealand", "oc-mel": "Melanesia", "oc-mic": "Micronesia", "oc-pol": "Polynesia" },
       region: "Region", safetyTag: "Travel warning",
       back: "← Back to list",
       basics: "Key Facts", capital: "Capital", capitalRegion: "Main city / Administrative center",
@@ -38,6 +48,16 @@
       sep: ", "
     }
   };
+  var CONTINENTS = {
+    asia: ["east", "southeast", "south", "central", "west"],
+    europe: ["eu-west", "eu-north", "eu-south", "eu-east"],
+    africa: ["af-north", "af-west", "af-central", "af-east", "af-south"],
+    americas: ["am-north", "am-central", "am-caribbean", "am-south"],
+    oceania: ["oc-anz", "oc-mel", "oc-mic", "oc-pol"]
+  };
+  function continentOf(g) {
+    for (var c in CONTINENTS) if (CONTINENTS[c].indexOf(g) >= 0) return c;
+  }
   var lang = localStorage.getItem("lang") || "zh";
   var app = document.getElementById("app");
   var page = document.body.getAttribute("data-page");
@@ -53,10 +73,18 @@
     var t = T[lang];
     var html = '<section class="hero"><h1>' + esc(t.siteTitle) + "</h1><p>" + esc(t.heroSub) +
       "</p><p><small>" + esc(t.heroNote) + '</small></p><input id="q" class="search" type="search" placeholder="' + esc(t.search) + '"></section>';
-    ["east", "southeast", "south", "west"].forEach(function (g) {
+    html += '<nav class="cont-nav">' + Object.keys(CONTINENTS).map(function (c) {
+      return '<a href="#' + c + '">' + esc(t.continents[c]) + "</a>";
+    }).join("") + "</nav>";
+    Object.keys(CONTINENTS).forEach(function (c) {
+      var total = DATA.filter(function (d) { return CONTINENTS[c].indexOf(d.group) >= 0; }).length;
+      html += '<section class="continent" id="' + c + '"><h2 class="cont-title">' + esc(t.continents[c]) +
+        "<small>" + total + "</small></h2>";
+      CONTINENTS[c].forEach(function (g) {
       var items = DATA.filter(function (d) { return d.group === g; })
         .sort(function (a, b) { return a.name.en.localeCompare(b.name.en); });
-      html += '<section class="group" data-group="' + g + '"><h2>' + esc(t.groups[g]) + " (" + items.length + ')</h2><div class="grid">';
+      if (!items.length) return;
+      html += '<section class="group" data-group="' + g + '"><h3>' + esc(t.groups[g]) + " (" + items.length + ')</h3><div class="grid">';
       items.forEach(function (d) {
         html += '<a class="card" href="country.html?id=' + d.id + '" data-key="' + esc((d.name.zh + " " + d.name.en + " " + d.id).toLowerCase()) + '">' +
           '<img loading="lazy" src="' + flag(d.id) + '" alt="' + esc(d.name[lang]) + '">' +
@@ -66,12 +94,18 @@
           "</strong><small>" + esc(d.name[lang === "zh" ? "en" : "zh"]) + "</small></div></a>";
       });
       html += "</div></section>";
+      });
+      html += "</section>";
     });
     app.innerHTML = html;
     document.getElementById("q").addEventListener("input", function (e) {
       var q = e.target.value.trim().toLowerCase();
       document.querySelectorAll(".card").forEach(function (c) {
         c.style.display = !q || c.getAttribute("data-key").indexOf(q) >= 0 ? "" : "none";
+      });
+      document.querySelectorAll(".group, .continent").forEach(function (s) {
+        var any = [].some.call(s.querySelectorAll(".card"), function (c) { return c.style.display !== "none"; });
+        s.style.display = any ? "" : "none";
       });
     });
     document.title = t.siteTitle;
@@ -93,7 +127,7 @@
     var html = '<a class="back" href="index.html">' + esc(t.back) + "</a>" +
       '<div class="head"><img src="' + flag(d.id) + '" alt="flag"><div><h1>' + esc(d.name[lang]) +
       (d.type === "region" ? '<span class="tag">' + esc(t.region) + "</span>" : "") +
-      "</h1><div>" + esc(d.name[lang === "zh" ? "en" : "zh"]) + " · " + esc(t.groups[d.group]) + "</div></div></div>";
+      "</h1><div>" + esc(d.name[lang === "zh" ? "en" : "zh"]) + " · " + esc(t.continents[continentOf(d.group)]) + " · " + esc(t.groups[d.group]) + "</div></div></div>";
     if (d.safety) html += '<div class="alert"><strong>⚠ ' + esc(t.safety) + "</strong><p>" + esc(d.safety[lang]) + "</p></div>";
     html += '<section class="panel"><h2>' + esc(t.basics) + '</h2><dl class="facts">' +
       fact(d.type === "region" ? t.capitalRegion : t.capital, d.capital[lang]) +
