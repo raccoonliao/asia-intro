@@ -178,10 +178,10 @@ window.ASIA_DATA = (window.ASIA_DATA || []).concat([
   ]
 },
 {
-  id: "tw", group: "east", type: "region",
+  id: "tw", group: "east", type: "country",
   lat: 23.7, lon: 121.0, span: 2.5,
-  name: { zh: "台灣", en: "Taiwan" },
-  capital: { zh: "台北", en: "Taipei" },
+  name: { zh: "中華民國（臺灣）", en: "Republic of China (Taiwan)" },
+  capital: { zh: "臺北", en: "Taipei" },
   cities: { zh: ["台中","台南","高雄","花蓮"], en: ["Taichung","Tainan","Kaohsiung","Hualien"] },
   population: { zh: "約 2,340 萬", en: "approx. 23.4 million", year: 2024 },
   area: { zh: "約 36,197 平方公里", en: "approx. 36,197 km²" },
